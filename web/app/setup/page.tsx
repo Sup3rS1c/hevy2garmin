@@ -3,7 +3,7 @@ import { ConnectGarmin } from "@/components/connect-garmin";
 import { ConnectHevy } from "@/components/connect-hevy";
 import { IntentLink } from "@/components/intent-link";
 import { CableCar } from "@/components/look/pictures";
-import { NoDatabase, Scene } from "@/components/look/scene";
+import { NoDatabase, Scene, Side } from "@/components/look/scene";
 import { Opened } from "@/components/opened";
 import { SetupTimezone } from "@/components/setup-timezone";
 import { authEnabled, productionRuntime } from "@/lib/auth";
@@ -84,21 +84,11 @@ function titleOf(hevy: boolean, garmin: boolean, byItself: boolean): { title: st
   if (hevy && garmin)
     return {
       title: "Both apps are connected",
-      under: byItself ? "Every workout travels by itself now" : "Press Sync now on the start page to send your workouts, or let them travel by themselves in the settings",
+      under: byItself ? "Every workout travels by itself now." : "Press Sync now on the start page to send your workouts, or let them travel by themselves in the settings.",
     };
-  if (hevy) return { title: "Now connect Garmin", under: "Then your workouts travel from Hevy to Garmin" };
-  if (garmin) return { title: "Now connect Hevy", under: "Then your workouts travel from Hevy to Garmin" };
-  return { title: "Connect two apps", under: "Then your workouts travel from Hevy to Garmin" };
-}
-
-function Side({ title, under, className = "", children }: { title: string; under: React.ReactNode; className?: string; children: React.ReactNode }) {
-  return (
-    <section aria-label={title} className={`md:text-center ${className}`}>
-      <h2 className="text-[22px] leading-tight tracking-[-0.02em] md:text-[30px]">{title}</h2>
-      <p className="mb-4 mt-1 md:mb-6 md:mt-2">{under}</p>
-      {children}
-    </section>
-  );
+  if (hevy) return { title: "Now connect Garmin", under: "Then your workouts travel from Hevy to Garmin." };
+  if (garmin) return { title: "Now connect Hevy", under: "Then your workouts travel from Hevy to Garmin." };
+  return { title: "Connect two apps", under: "Then your workouts travel from Hevy to Garmin." };
 }
 
 export default async function SetupPage() {

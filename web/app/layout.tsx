@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import { NavBar } from "@/components/nav-bar";
 import { authEnabled } from "@/lib/auth";
 import { withBasePath } from "@/lib/base-path";
+import { tryOffered } from "@/lib/try-out";
 import { clientErrorScript } from "@/lib/visit-counter";
 import "./globals.css";
 
@@ -12,6 +13,9 @@ const archivo = localFont({ src: "./fonts/archivo.woff2", variable: "--font-arch
 export const metadata: Metadata = {
   title: "hevy2garmin",
   description: "Sync your Hevy workouts to Garmin Connect",
+  // On the home screen of an iPhone it opens without the bars of the browser.
+  appleWebApp: { capable: true, title: "hevy2garmin" },
+  icons: { apple: withBasePath("/icons/apple-180.png") },
 };
 
 /**
@@ -43,7 +47,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="antialiased">
         <div className="scene">
-          <NavBar authEnabled={authEnabled()} />
+          <NavBar authEnabled={authEnabled()} tryPage={tryOffered()} />
           {children}
         </div>
       </body>

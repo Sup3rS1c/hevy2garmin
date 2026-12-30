@@ -5,6 +5,7 @@ import { IntentLink } from "@/components/intent-link";
 import { KeptSets } from "@/components/kept-sets";
 import { CableCar } from "@/components/look/pictures";
 import { NoDatabase, Nothing, Part, Scene } from "@/components/look/scene";
+import { OnYourPhone } from "@/components/on-your-phone";
 import { ScanDuplicates } from "@/components/scan-duplicates";
 import { SessionsCard } from "@/components/sessions-card";
 import { SettingsForm } from "@/components/settings-form";
@@ -16,6 +17,9 @@ import { demoDashboard, demoSettings } from "@/lib/demo-data";
 import { displayZone, formatWhen } from "@/lib/display-time";
 import { ifNoTable } from "@/lib/missing-table";
 import { serverSyncSchedule } from "@/lib/server-schedule";
+import { AUTO_SYNC_STATE, autoSyncOf, autoSyncStateOf } from "@/lib/auto-sync";
+import { getGithubRepo } from "@/lib/github";
+import { autoSyncWords } from "@/lib/look/auto-sync-words";
 import { weightUnit } from "@/lib/weight-units";
 import { loadKeptSets, type KeptSets as Kept } from "@/lib/workout-sets";
 
@@ -65,7 +69,7 @@ const EMPTY: SettingsData = { dbConfigured: false, platforms: [], config: [], sy
 const SYNCS = 20;
 
 // The user-editable config the Python app persists to app_cache (config.py).
-const CONFIG_KEYS = ["user_profile", "timing", "hr_fusion", "workout_photos", "merge_settings", "auto_sync", "sync_window", "display_units"];
+const CONFIG_KEYS = ["user_profile", "timing", "hr_fusion", "workout_photos", "merge_settings", "auto_sync", AUTO_SYNC_STATE, "sync_window", "display_units"];
 
 async function loadSettings(): Promise<SettingsData> {
   if (demoMode()) return { ...demoSettings(), syncs: demoDashboard().syncLog };
@@ -183,7 +187,7 @@ export default async function SettingsPage() {
   const data = await loadSettings();
   if (data.dbDown) return <DatabaseDownPage title="Settings" />;
   const cfg = (key: string): Record<string, unknown> => data.config.find((c) => c.key === key)?.value ?? {};
-  const autoSync = cfg("auto_sync");
+  const autoSync = autoSyncOf(cfg("auto_sync"));
   const hrFusion = cfg("hr_fusion");
   const workoutPhotos = cfg("workout_photos");
   const merge = cfg("merge_settings");
@@ -200,7 +204,7 @@ export default async function SettingsPage() {
   return (
     <Scene
       title="Settings"
-      under={both ? "Your workouts travel from Hevy to Garmin" : `${hevy ? "Garmin is" : garmin ? "Hevy is" : "Hevy and Garmin are"} not connected yet`}
+      under={both ? "Your workouts travel from Hevy to Garmin." : `${hevy ? "Garmin is" : garmin ? "Hevy is" : "Hevy and Garmin are"} not connected yet.`}
       action={
         !both && (
           <span className="first">
@@ -222,8 +226,10 @@ export default async function SettingsPage() {
       <SettingsForm
         githubTokenSet={data.platforms.some((r) => r.platform === "github" && r.status === "active")}
         serverSchedule={serverSyncSchedule()}
-        autoSyncEnabled={Boolean(autoSync.enabled)}
-        autoSyncInterval={Number(autoSync.interval_minutes) || 120}
+        hasTimer={demoMode() || Boolean(process.env.VERCEL)}
+        autoSyncSays={autoSyncWords(autoSync, autoSyncStateOf(cfg(AUTO_SYNC_STATE)), getGithubRepo(), zone)}
+        autoSyncEnabled={autoSync.enabled}
+        autoSyncInterval={autoSync.intervalMinutes}
         hrFusionEnabled={hrFusion.enabled == null ? true : Boolean(hrFusion.enabled)}
         photosEnabled={workoutPhotos.enabled == null ? true : Boolean(workoutPhotos.enabled)}
         mergeWatchStrategy={String(merge.merge_watch_strategy ?? "merge")}
@@ -272,6 +278,8 @@ export default async function SettingsPage() {
           </ul>
         )}
       </Part>
+
+      <OnYourPhone />
 
       <Part title="Old syncs">{data.syncs.length === 0 ? <Nothing>No sync ran yet.</Nothing> : <OldSyncs syncs={data.syncs} zone={zone} />}</Part>
 
